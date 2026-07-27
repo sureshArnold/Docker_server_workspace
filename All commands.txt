@@ -195,3 +195,5 @@ git filter-repo --force --path .terraform --invert-paths
 
 
 git filter-repo --force --path-glob "*terraform-provider-*.exe" --invert-paths
+
+git push --force -u origin new
