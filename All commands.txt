@@ -1,0 +1,197 @@
+Terraform commands:
+terraform inits
+terraform plan -var-file="tfvars_files/Deploy_ec2.tfvars"
+
+
+Errors:
+
+Error: collecting instance settings: operation error EC2: DescribeImages, https response error StatusCode: 400, RequestID: 287f124c-1a3a-453b-863d-19d6abf6a1bb, api error InvalidAMIID.Malformed: Invalid id: "ami-00adafae70b8029d80"
+│ 
+│   with aws_instance.default,
+│   on ec2.tf line 2, in resource "aws_instance" "default":
+│    2: resource "aws_instance" "default" {
+
+
+│ Error: creating EC2 Instance: operation error EC2: RunInstances, https response error StatusCode: 400, RequestID: b0dbbe66-9805-4d67-91d7-fbb8e540acef, api error InvalidBlockDeviceMapping: Volume of size 8GB is smaller than snapshot 'snap-0b93445ea37ba52ff', expect size >= 10GB
+
+
+Error: creating EC2 Instance: operation error EC2: RunInstances, https response error StatusCode: 400, RequestID: 55299b1b-6154-41f5-904f-e897c8fa6cd2, api error InvalidKeyPair.NotFound: The key pair 'JenkinsServerPair' does not exist
+
+
+Terraform throws that error becoz the keypair does not exists in AWS.SO made the following change in EC2.tf
+  key_name      = var.custom_key_pair_name != "" ? var.custom_key_pair_name : null
+
+
+resource "tls_private_key" "this" {
+  count     = var.custom_key_pair_name != "" ? 1 : 0
+  algorithm = "RSA"
+  rsa_bits  = 2048
+}
+
+resource "aws_key_pair" "this" {
+  count      = var.custom_key_pair_name != "" ? 1 : 0
+  key_name   = var.custom_key_pair_name
+  public_key = tls_private_key.this[0].public_key_openssh
+}
+
+
+
+
+Error:
+PS C:\Users\user\Documents\Terraform_Ec2_Workspace> terraform destroy -var-file="tfvars_files/Deploy_ec2.tfvars" -target="aws_security_group.JenkinsServerSecurityGroup"
+Acquiring state lock. This may take a few moments...
+╷
+│ Error: Error acquiring the state lock
+│ 
+│ Error message: operation error S3: PutObject, https response error StatusCode: 412, RequestID:
+│ 1GQNN1MGDHZYQJQR, HostID:
+│ MSN+moPDuzZEExqgZHi4qEOkNO7AxINy63OEFaIREysN8WV2NXi7P/KXbItrckTiiw+dt7zWiDWtCrk/Kkg5s/RsV9u1h9a2, api
+│ error PreconditionFailed: At least one of the pre-conditions you specified did not hold
+│ Lock Info:
+│   ID:        37b8f19c-adc1-50e9-3ddc-33575221c469
+│   Path:      cloud-terraform-basics/EC2/terraform.tfstate
+│   Operation: OperationTypeApply
+│   Who:       DESKTOP-B1JS65H\user@DESKTOP-B1JS65H
+│   Version:   1.15.8
+│   Created:   2026-07-26 14:03:43.6007723 +0000 UTC
+│   Info:      
+│ 
+│ 
+│ Terraform acquires a state lock to protect the state from being written
+│ by multiple users at the same time. Please resolve the issue above and try
+│ again. For most commands, you can disable locking with the "-lock=false"
+│ flag, but this is not recommended.
+╵
+
+Run : terraform force-unlock 37b8f19c-adc1-50e9-3ddc-33575221c469
+
+
+
+terraform state list
+
+terraform destroy -var-file="tfvars_files/Deploy_ec2.tfvars" -target="aws_security_group.JenkinsServerSecurityGroup"
+
+
+
+PS C:\Users\user\Documents\Terraform_Ec2_Workspace> terraform destroy -var-file="tfvars_files/Deploy_ec2.tfvars" -target="aws_security_group.JenkinsServerSecurityGroup"
+
+No changes. No objects need to be destroyed.
+
+Either you have not created any objects yet or the existing objects were already deleted outside of
+Terraform.
+╷
+│ Warning: Resource targeting is in effect
+│ 
+│ You are creating a plan with the -target option, which means that the result of this plan may not
+│ represent all of the changes requested by the current configuration.
+│ 
+│ The -target option is not for routine use, and is provided only for exceptional situations such as
+│ recovering from errors or mistakes, or when Terraform specifically suggests to use it as part of an
+│ error message.
+╵
+╷
+│ Warning: Applied changes may be incomplete
+│ 
+│ The plan was created with the -target option in effect, so some changes requested in the configuration
+│ may have been ignored and the output values may not be fully updated. Run the following command to
+│ verify that no other changes are pending:
+│     terraform plan
+│ 
+│ Note that the -target option is not suitable for routine use, and is provided only for exceptional
+│ situations such as recovering from errors or mistakes, or when Terraform specifically suggests to use it
+│ as part of an error message.
+╵
+Releasing state lock. This may take a few moments...
+
+Destroy complete! Resources: 0 destroyed.
+
+Reason: There is another resource with aws_security_group.sg[0]
+
+Performed destroy command to destroy  it
+
+
+
+s3://cloud-terraform-basics/EC2/terraform.tfstate
+
+
+To list dependencies:
+
+terraform graph
+
+Removed the aws_security_group.sg[0] from the statefile by running below command
+
+terraform state rm "aws_security_group.sg[0]"
+
+
+
+
+Jenkins installation on Redhat linux system:
+
+sudo -i
+
+sudo dnf install -y java-21-openjdk
+
+To install wget
+
+sudo dnf install -y wget
+
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+  https://pkg.jenkins.io/redhat-stable/jenkins.repo
+
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2026.key
+sudo dnf install -y jenkins
+
+Git remote remove origin
+
+git remote -v
+
+git remote add origin URL
+
+
+git ls-files
+git rm -r --cached .terraform
+
+
+.ignore fike
+# Terraform working directory
+.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Terraform crash logs
+crash.log
+
+# Terraform variable files
+*.tfvars
+
+# Sensitive keys
+*.pem
+*.key
+
+# AWS credentials
+.aws/
+
+# VS Code
+.vscode/
+
+git add .gitignore
+
+git log --stat --all
+
+
+to check if previous commit
+
+git log --all --stat | findstr ".terraform"
+
+Found that there are .terraform in other commits
+
+Pip install git-filter-repo
+
+
+To remove the .terraform from all the commits
+git filter-repo --force --path .terraform --invert-paths
+
+
+git filter-repo --force --path-glob "*terraform-provider-*.exe" --invert-paths
