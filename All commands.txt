@@ -199,3 +199,58 @@ git filter-repo --force --path-glob "*terraform-provider-*.exe" --invert-paths
 git push --force -u origin new
 
 git push --set-upstream  -u origin branch_name
+
+
+
+Scenario 1: main does not exist on GitHub (your case)
+Rename your current local branch from new to main:
+git branch -M main
+Push the renamed branch to GitHub and set it as the upstream branch:
+git push -u origin main
+(Optional) Change the default branch on GitHub from new to main:
+Go to GitHub → Repository → Settings → Branches
+Change the default branch to main
+(Optional) Delete the old new branch:
+git push origin --delete new
+
+
+Scenario 2: main already exists on GitHub
+
+Fetch the latest branches from the remote:
+
+git fetch origin
+
+Create a local main branch from the remote main and switch to it:
+
+git switch -c main origin/main
+
+Merge your new branch into main:
+
+git merge new
+
+Push the updated main branch:
+
+git push origin main
+
+
+
+
+$ git push origin main
+To https://github.com/sureshArnold/Jenkins_server_workspace.git
+ ! [rejected]        main -> main (non-fast-forward)
+error: failed to push some refs to 'https://github.com/sureshArnold/Jenkins_server_workspace.git'
+
+then run git status
+
+
+$ git status 
+On branch main
+Your branch is behind 'origin/main' by 2 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+
+
+git pull origin main
+
+Do the modifications
+
+git push origin main
