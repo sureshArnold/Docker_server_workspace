@@ -16,13 +16,12 @@ resource "aws_security_group_rule" "inbound" {
   cidr_blocks = var.sg_inbound_rules[count.index].cidr_blocks
 }
 
-resource "aws_security_group_rule" "docker_inbound" {
+resource "aws_security_group_rule" "ssh_from_jenkins" {
  
-  count = length(var.sg_inbound_rules) > 0 ? 1 : 0
   type              = "ingress"
-  from_port         = var.sg_inbound_rules[count.index].from_port
-  to_port           = var.sg_inbound_rules[count.index].to_port
-  protocol          = var.sg_inbound_rules[count.index].protocol
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
   source_security_group_id = data.terraform_remote_state.Jenkins.outputs.jenkins_security_group
   security_group_id = aws_security_group.docker[0].id
 }
